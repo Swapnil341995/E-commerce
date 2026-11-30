@@ -25,14 +25,18 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<String> resourceNotFoundException(ResourceNotFoundException exc){
-        String message = exc.getMessage();
-        return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
+    public ResponseEntity<APIResponse> resourceNotFoundException(ResourceNotFoundException exc){
+        APIResponse apiResponse = new APIResponse();
+        apiResponse.setMessage(exc.getMessage());
+        apiResponse.setStatus(false);
+        return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(APIException.class)
-    public ResponseEntity<String> APIException(APIException exc){
-        String message = exc.getMessage();
-        return new ResponseEntity<>(message, HttpStatus.BAD_REQUEST);
+    public ResponseEntity<APIResponse> APIException(APIException exc){
+        APIResponse apiResponse = new APIResponse();
+        apiResponse.setMessage(exc.getMessage());
+        apiResponse.setStatus(false);
+        return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
     }
 }
