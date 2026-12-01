@@ -1,4 +1,4 @@
 package com.ecommerce.project.service;
 
-public class ProductService {
+public interface ProductService {
 }
