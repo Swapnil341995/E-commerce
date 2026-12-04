@@ -34,4 +34,17 @@ public class ProductController {
         ProductResponse productResponse = productService.getProductsByCategory(categoryId);
         return new ResponseEntity<>(productResponse, HttpStatus.OK);
     }
+
+    @PutMapping("/admin/products/{productId}")
+    public ResponseEntity<ProductDTO> updateProducts(@PathVariable Long productId,
+                                                     @RequestBody Product product){
+        ProductDTO productDto = productService.updateProduct(productId, product);
+        return new ResponseEntity<>(productDto, HttpStatus.OK);
+    }
+
+    @DeleteMapping("/admin/products/{productId}")
+    public ResponseEntity<ProductDTO> deleteProduct(@PathVariable Long productId){
+        ProductDTO productDto = productService.deleteProduct(productId);
+        return new ResponseEntity<>(productDto, HttpStatus.OK);
+    }
 }
