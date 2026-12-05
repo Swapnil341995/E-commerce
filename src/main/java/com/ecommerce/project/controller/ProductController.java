@@ -18,8 +18,8 @@ public class ProductController {
 
     @PostMapping("/admin/categories/{categoryId}/product")
     public ResponseEntity<ProductDTO> addProduct(@PathVariable Long categoryId,
-                                                 @RequestBody Product product){
-        ProductDTO productDTO = productService.addProduct(categoryId, product);
+                                                 @RequestBody ProductDTO productDto){
+        ProductDTO productDTO = productService.addProduct(categoryId, productDto);
         return new ResponseEntity<>(productDTO, HttpStatus.CREATED);
     }
 
@@ -35,16 +35,22 @@ public class ProductController {
         return new ResponseEntity<>(productResponse, HttpStatus.OK);
     }
 
+    @GetMapping("/public/products/keyword/{keyword}")
+    public ResponseEntity<ProductResponse> getProductsByKeyword(@PathVariable String keyword){
+        ProductResponse productResponse = productService.searchProductByKeyword(keyword);
+        return new ResponseEntity<>(productResponse, HttpStatus.OK);
+    }
+
     @PutMapping("/admin/products/{productId}")
     public ResponseEntity<ProductDTO> updateProducts(@PathVariable Long productId,
-                                                     @RequestBody Product product){
-        ProductDTO productDto = productService.updateProduct(productId, product);
-        return new ResponseEntity<>(productDto, HttpStatus.OK);
+                                                     @RequestBody ProductDTO productDto){
+        ProductDTO updatedProductDto = productService.updateProduct(productId, productDto);
+        return new ResponseEntity<>(updatedProductDto, HttpStatus.OK);
     }
 
     @DeleteMapping("/admin/products/{productId}")
     public ResponseEntity<ProductDTO> deleteProduct(@PathVariable Long productId){
-        ProductDTO productDto = productService.deleteProduct(productId);
-        return new ResponseEntity<>(productDto, HttpStatus.OK);
+        ProductDTO deletedProductDto = productService.deleteProduct(productId);
+        return new ResponseEntity<>(deletedProductDto, HttpStatus.OK);
     }
 }

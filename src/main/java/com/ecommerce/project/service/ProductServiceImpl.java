@@ -26,9 +26,10 @@ public class ProductServiceImpl implements ProductService{
     private ModelMapper modelMapper;
 
     @Override
-    public ProductDTO addProduct(Long categoryId, Product product) {
+    public ProductDTO addProduct(Long categoryId, ProductDTO productDto) {
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "categoryId", categoryId));
+        Product product = modelMapper.map(productDto, Product.class);
         product.setCategory(category);
         product.setImage("default.png");
         double specialPrice = product.getPrice() - ((product.getDiscount()*0.01)*product.getPrice());
@@ -68,18 +69,33 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public ProductDTO updateProduct(Long productId, Product product) {
+    public ProductResponse searchProductByKeyword(String keyword) {
+        List<Product> products = productRepository.findByProductNameLikeIgnoreCase("%"+keyword+"%");
+        List<ProductDTO> productDtos = products
+                .stream()
+                .map((product) ->
+                        modelMapper.map(product, ProductDTO.class)
+                )
+                .toList();
+        ProductResponse productResponse = new ProductResponse();
+        productResponse.setContent(productDtos);
+        return productResponse;
+    }
+
+    @Override
+    public ProductDTO updateProduct(Long productId, ProductDTO productDto) {
         Product savedProduct = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
-        savedProduct.setCategory(product.getCategory());
+        Product product = modelMapper.map(productDto, Product.class);
+//        savedProduct.setCategory(product.getCategory()); //no need
         savedProduct.setProductName(product.getProductName());
         savedProduct.setPrice(product.getPrice());
         savedProduct.setSpecialPrice(product.getSpecialPrice());
         savedProduct.setDescription(product.getDescription());
         savedProduct.setDiscount(product.getDiscount());
         savedProduct.setQuantity(product.getQuantity());
+        System.out.println("Category: "+savedProduct.getCategory());
         Product updatedProduct = productRepository.save(savedProduct);
-        System.out.println("in product service impl before returning");
         return modelMapper.map(updatedProduct, ProductDTO.class);
     }
 

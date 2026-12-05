@@ -7,13 +7,15 @@ import com.ecommerce.project.payload.ProductResponse;
 import java.util.List;
 
 public interface ProductService {
-    ProductDTO addProduct(Long categoryId, Product product);
+    ProductDTO addProduct(Long categoryId, ProductDTO productDto);
 
     ProductResponse getAllProducts();
 
     ProductResponse getProductsByCategory(Long categoryId);
 
-    ProductDTO updateProduct(Long productId, Product product);
+    ProductResponse searchProductByKeyword(String keyword);
+
+    ProductDTO updateProduct(Long productId, ProductDTO productDto);
 
     ProductDTO deleteProduct(Long productId);
 }
