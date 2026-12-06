@@ -9,8 +9,11 @@ import com.ecommerce.project.repositories.CategoryRepository;
 import com.ecommerce.project.repositories.ProductRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @Service
@@ -24,6 +27,13 @@ public class ProductServiceImpl implements ProductService{
 
     @Autowired
     private ModelMapper modelMapper;
+
+    @Autowired
+    private FileService fileService;
+
+    @Value("${project.image}")
+    private String path;
+
 
     @Override
     public ProductDTO addProduct(Long categoryId, ProductDTO productDto) {
@@ -105,5 +115,28 @@ public class ProductServiceImpl implements ProductService{
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
         productRepository.delete(savedProduct);
         return modelMapper.map(savedProduct, ProductDTO.class);
+    }
+
+    @Override
+    public ProductDTO updateProductImage(Long productId, MultipartFile image) throws IOException {
+        //get the product
+        Product savedProductFromDb = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("productId", "productId", productId));
+
+        //get the file name
+        String fileName = image.getOriginalFilename();
+
+        //upload image
+        String path = "images/";
+        String uploadedFileName = fileService.uploadImage(this.path, image);
+
+        //save to product
+        savedProductFromDb.setImage(uploadedFileName);
+
+        //update product
+        Product updatedProduct = productRepository.save(savedProductFromDb);
+
+        //return productDTO
+        return modelMapper.map(savedProductFromDb, ProductDTO.class);
     }
 }
